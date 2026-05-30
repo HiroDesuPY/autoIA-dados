@@ -1,8 +1,7 @@
 import asyncio
-from python.processing.dados import dados
-import httpx
 import uuid
-
+import httpx
+from python.processing.dados import dados
 
 
 class IAresumo:

@@ -1,15 +1,19 @@
-import pandas as pd
 import asyncio
+import pathlib
+
+import pandas as pd
+
+ROOT_DIR = pathlib.Path(__file__).resolve().parents[2]
+
+arquivo_csv = ROOT_DIR / 'data' / 'input' / 'info.csv'
 
 
 async def dados():
-
     try:
-        df = pd.read_csv("data/input/info.csv")
+        df = pd.read_csv(arquivo_csv)
         df = df.fillna("N/A")
         if 'data' in df.columns:
             df['data'] = pd.to_datetime(df['data'], dayfirst=True, errors='coerce')
-
 
         resumo = f"""
 
@@ -37,21 +41,14 @@ async def dados():
         Velocidade média do vento:
         {df["vel_vento"].mean():.2f} km/h
         """
-        
+
         return resumo
-    
-    except Exception as e:
-        print(f"O arquivo 'data/input/info.csv' não foi encontrado: {e}")
-
-
-
+    except FileNotFoundError as e:
+        raise FileNotFoundError(f"O arquivo não foi encontrado: {arquivo_csv}") from e
     except KeyError as e:
-        print(f"ocorreu algum erro: {e}")
-
-
-
-
-
+        raise KeyError(f"Coluna faltando nos dados: {e}") from e
+    except Exception as e:
+        raise RuntimeError(f"Erro ao ler o arquivo de dados: {e}") from e
 
 
 if __name__ == "__main__":
